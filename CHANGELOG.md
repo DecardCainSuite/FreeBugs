@@ -1,5 +1,6 @@
 ## Free Bugs 0.1.1
 
+- **Windows in combat**: the error list closes when a fight starts and opens again when it ends.
 - **Free Hub**: the error list opens inside the hub window (its Bugs entry showed only the product page), and the minimap button is hidden when the hub keeps a single button.
 
 ## Free Bugs 0.1.0

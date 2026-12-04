@@ -74,7 +74,7 @@ end
 ns.Paint = Paint
 
 local function Build()
-    win = CreateFrame("Frame", "FreeBugsWindow", UIParent)
+    win = CreateFrame("Frame", "FreeBugsWindow", UIParent); do local L = LibStub and LibStub("LibFreeUI-1.0", true); if L and L.CombatGuard then L:CombatGuard(win) end end   -- closed in a fight, reopened after
     win:SetSize(W, H); win:SetPoint("CENTER"); win:SetFrameStrata("DIALOG"); win:SetToplevel(true)
     win:EnableMouse(true); win:SetMovable(true); win:SetClampedToScreen(true); win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving); win:SetScript("OnDragStop", win.StopMovingOrSizing)
