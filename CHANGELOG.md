@@ -1,3 +1,7 @@
+## Free Bugs 0.1.1
+
+- **Free Hub**: the error list opens inside the hub window (its Bugs entry showed only the product page), and the minimap button is hidden when the hub keeps a single button.
+
 ## Free Bugs 0.1.0
 
 - First version: a very light error catcher. Every Lua error, blocked action (taint) and Lua warning is recorded once with a count, its stack, the first and last time and the session; nothing else changes (the game's own handler still gets the error).

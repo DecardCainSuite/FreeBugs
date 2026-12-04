@@ -144,8 +144,36 @@ end
 
 function ns.Toggle()
     if not ns.GetDB() then return end
+    -- 0.1.1: inside Free Hub when it is installed (its "Bugs" entry showed only the product page)
+    if FreeHub and FreeHub.IsRegistered and FreeHub:IsRegistered("FreeBugs") and FreeHub.Toggle then FreeHub:Toggle("FreeBugs") return end
     if not win then Build() end
     if win:IsShown() then win:Hide() else win:Show() end
+end
+
+-- Free Hub: the list inside the hub window, and its minimap button hidden when the hub keeps a single one
+local function RegisterHub()
+    if not (FreeHub and FreeHub.Register) then return end
+    FreeHub:Register("FreeBugs", {
+        embed = function(parent)
+            if not win then Build() end
+            win:SetParent(parent); win:ClearAllPoints(); win:SetAllPoints(parent)
+            win:SetFrameStrata(parent:GetFrameStrata()); win:SetFrameLevel(parent:GetFrameLevel() + 1)
+            win:Show(); Paint()
+            return win
+        end,
+        unembed = function()
+            if not win then return end
+            win:Hide(); win:SetParent(UIParent); win:ClearAllPoints(); win:SetSize(W, H); win:SetPoint("CENTER")
+            win:SetFrameStrata("DIALOG")
+        end,
+        minW = W, minH = H,
+        minimap = function(show)
+            local Icon = LibStub and LibStub("LibDBIcon-1.0", true)
+            if not Icon then return end
+            local db = ns.GetDB()
+            if show and not (db and db.minimap and db.minimap.hide) then pcall(Icon.Show, Icon, "FreeBugs") else pcall(Icon.Hide, Icon, "FreeBugs") end
+        end,
+    })
 end
 FreeBugs_Toggle = function() ns.Toggle() end
 
@@ -185,6 +213,7 @@ loader:SetScript("OnEvent", function()
     end
     ns.UpdateBroker()
     if Icon then Icon:Register("FreeBugs", obj, db.minimap) end
+    RegisterHub()
 end)
 
 SLASH_FREEBUGS1 = "/fbugs"
