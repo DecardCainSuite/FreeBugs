@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Free Bugs
+## Notes: A very light error catcher: every Lua error and blocked action, counted, with its stack, one click to copy. Also lists the errors the Free addons caught themselves. /fbugs
+## Category: Development Tools
+## Author: DecardCain
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\FreeBugs\Media\icon
+## OptionalDeps: FreeHub
+## SavedVariables: FreeBugsDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+Catch.lua
+Window.lua

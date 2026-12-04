@@ -1,0 +1,5 @@
+## Free Bugs 0.1.0
+
+- First version: a very light error catcher. Every Lua error, blocked action (taint) and Lua warning is recorded once with a count, its stack, the first and last time and the session; nothing else changes (the game's own handler still gets the error).
+- One window (`/fbugs` or the minimap button): this session, all, and the errors the Free addons caught themselves; the stack in a box you can select and copy for Discord.
+- A short chat line for a new error (at most one every 10 seconds), can be turned off.
