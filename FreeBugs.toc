@@ -4,6 +4,7 @@
 ## Category: Development Tools
 ## Author: DecardCain
 ## Version: 0.1.1
+## X-Curse-Project-ID: 1852438
 ## IconTexture: Interface\AddOns\FreeBugs\Media\icon
 ## OptionalDeps: FreeHub
 ## SavedVariables: FreeBugsDB
