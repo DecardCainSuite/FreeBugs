@@ -2,7 +2,7 @@
 
 # Free Bugs
 
-<p align="center">version <b>0.1.0</b> · WoW Forever (1.60.1) · <code>/fbugs</code></p>
+<p align="center">version <b>0.1.1</b> · WoW Forever (1.60.1) · <code>/fbugs</code></p>
 
 A very light error catcher for WoW Forever: every Lua error and blocked action, counted, with its stack, one click to copy. It also lists the errors the Free addons caught themselves.
 

@@ -3,7 +3,7 @@
 ## Notes: A very light error catcher: every Lua error and blocked action, counted, with its stack, one click to copy. Also lists the errors the Free addons caught themselves. /fbugs
 ## Category: Development Tools
 ## Author: DecardCain
-## Version: 0.1.0
+## Version: 0.1.1
 ## IconTexture: Interface\AddOns\FreeBugs\Media\icon
 ## OptionalDeps: FreeHub
 ## SavedVariables: FreeBugsDB
