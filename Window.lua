@@ -177,8 +177,14 @@ local function RegisterHub()
 end
 FreeBugs_Toggle = function() ns.Toggle() end
 
--- a short chat line for a new error (at most one every 10 s)
+-- a short chat line for a new error (at most one every 10 s); during a fight the last line waits for the end of combat
 local lastNotice = 0
+local waitingNotice
+local noticeFrame = CreateFrame("Frame")
+noticeFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+noticeFrame:SetScript("OnEvent", function()
+    if waitingNotice then local text = waitingNotice; waitingNotice = nil; Print(text) end
+end)
 ns.OnNew(function(e, isNew)
     local db = ns.GetDB()
     if win and win:IsShown() then Paint() end
@@ -187,7 +193,9 @@ ns.OnNew(function(e, isNew)
     local now = GetTime and GetTime() or 0
     if now - lastNotice < 10 then return end
     lastNotice = now
-    Print("|cffff6b61" .. (e.kind == "taint" and "blocked action" or "error") .. "|r in " .. (e.addon or "?") .. " — /fbugs to see it.")
+    local text = "|cffff6b61" .. (e.kind == "taint" and "blocked action" or "error") .. "|r in " .. (e.addon or "?") .. " — /fbugs to see it."
+    if InCombatLockdown() then waitingNotice = text; return end
+    Print(text)
 end)
 
 -- minimap / data broker button: the count of this session's errors
