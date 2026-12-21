@@ -2,6 +2,10 @@
 
 Newest first. Each release's notes come from `CHANGELOG.md` at the time it was published.
 
+## Free Bugs 0.2.0
+
+- **Chat notice in combat**: the chat line for a new error is held during a fight and shown when it ends.
+
 ## Free Bugs 0.1.1
 
 - **Windows in combat**: the error list closes when a fight starts and opens again when it ends.
