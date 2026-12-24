@@ -1,0 +1,22 @@
+[
+ {
+  "file": "images/fbugs_1.png",
+  "title": "Free Bugs",
+  "text": "A very light error catcher: every Lua error, recorded once, with its count and its stack."
+ },
+ {
+  "file": "images/fbugs_2.png",
+  "title": "Blocked actions too",
+  "text": "When the game refuses an addon's action, you know which addon and which function."
+ },
+ {
+  "file": "images/fbugs_3.png",
+  "title": "Nothing is lost",
+  "text": "Errors are kept from one session to the next: first time, last time, count."
+ },
+ {
+  "file": "images/fbugs_4.png",
+  "title": "One quiet line",
+  "text": "A short chat line when a new error happens, at most one every ten seconds."
+ }
+]

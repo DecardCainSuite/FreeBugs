@@ -1,0 +1,13 @@
+{ "addon": "FreeBugs", "name": "Free Bugs", "prefix": "fbugs", "slides": [
+  { "wide": true, "title": "Free Bugs", "text": "A very light error catcher: every Lua error, recorded once, with its count and its stack.",
+    "bullets": ["What is failing, in which addon, how many times", "The game, or another catcher, still gets each error"],
+    "shots": [ { "id": "window", "what": "The window on this session's errors" } ] },
+  { "wide": true, "title": "Blocked actions too", "text": "When the game refuses an addon's action, you know which addon and which function.",
+    "bullets": ["Lua errors, blocked actions, Lua warnings", "The stack in a box: select it, copy it, paste it in your bug report"],
+    "shots": [ { "id": "blocked", "what": "A blocked action selected" } ] },
+  { "wide": true, "title": "Nothing is lost", "text": "Errors are kept from one session to the next: first time, last time, count.",
+    "bullets": ["**This session**, **All**, and the errors the Free addons caught themselves", "Clear a list in two clicks"],
+    "shots": [ { "id": "all", "what": "The All tab" } ] },
+  { "title": "One quiet line", "text": "A short chat line when a new error happens, at most one every ten seconds.",
+    "bullets": ["After the fight if you are fighting", "Can be turned off", "The count when you hover the minimap button", "`/fbugs` opens the window"],
+    "shots": [ { "id": "chat", "what": "The chat line", "max": 4 } ] } ] }
