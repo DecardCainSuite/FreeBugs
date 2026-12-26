@@ -1,3 +1,7 @@
+## Free Bugs 0.2.1
+
+- **Narrower inside Free Hub**: the list and the error text share the width of the window. The second Close button is gone there.
+
 ## Free Bugs 0.2.0
 
 - **Chat notice in combat**: the chat line for a new error is held during a fight and shown when it ends.
