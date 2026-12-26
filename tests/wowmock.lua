@@ -140,7 +140,9 @@ GetCursorPosition = function() return 0, 0 end
 SlashCmdList = {}
 -- Free Bugs: the error handler chain
 PREV_CALLED = 0
-geterrorhandler = function() return function(e) PREV_CALLED = PREV_CALLED + 1 end end
+HANDLER = function(e) PREV_CALLED = PREV_CALLED + 1 end
+geterrorhandler = function() return HANDLER end
 seterrorhandler = function(f) HANDLER = f end
+DisplayInterfaceActionBlockedMessage = function() end
 debugstack = function() return "Interface/AddOns/X/y.lua:1: in main chunk" end
 tContains = function(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end

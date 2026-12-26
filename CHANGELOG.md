@@ -1,3 +1,13 @@
+## Free Bugs 0.3.0
+
+- **Works beside BugJar**: BugJar keeps the game's Lua errors for itself, so Free Bugs received none of them, only blocked actions and warnings. It now gets them from BugJar, including those of the session that came before it loaded. Beside another catcher that shares nothing, the window says so.
+- **The window opens again**: one error written differently by a Free addon stopped the list halfway. Inside Free Hub, the window was then drawn over the product page.
+- **Errors the Free addons caught**: all their journals are read (Free Auction, Free Bars, Free BiS, Free Guild, Free Rank and Free Unit Frames were empty or missing their text), and the same error is listed once with its count.
+- **More blocked actions**: those of macros, and the ones the game only reports with "Interface action failed because of an AddOn".
+- **Secret values**: an error whose text the game hides is recorded instead of being lost.
+- **The right addon**: an error raised in the game's own files is listed under the addon that caused it.
+- An empty session says how many errors the other two lists hold. During a flood of errors the list repaints at most five times a second.
+
 ## Free Bugs 0.2.1
 
 - **Narrower inside Free Hub**: the list and the error text share the width of the window. The second Close button is gone there.

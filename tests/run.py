@@ -1,5 +1,5 @@
-"""Load FreeChat in a fake client (Lua 5.1) and run the Lua test file given as argument.
-Usage: python3 -I tests/run.py <addon dir> <test.lua>"""
+"""Load Free Bugs in a fake client (Lua 5.1) and run the Lua test file given as argument.
+Usage: python3 -I tests/run.py <addon dir> <test.lua> [lua run before the addon loads]"""
 import sys, os, re
 from lupa import lua51
 
@@ -13,6 +13,8 @@ def run_file(path, *args):
     return fn(*args)
 
 run_file(os.path.join(here, "wowmock.lua"))
+if len(sys.argv) > 3:
+    run_file(sys.argv[3])
 toc = [l.strip().replace("\\", "/") for l in open(os.path.join(addon_dir, "FreeBugs.toc"), encoding="utf-8") if l.strip() and not l.startswith("#")]
 ns = L.table()
 for rel in toc:
