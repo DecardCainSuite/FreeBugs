@@ -84,6 +84,8 @@ local function Build()
     local icon = win:CreateTexture(nil, "ARTWORK"); icon:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\icon"); icon:SetSize(28, 28); icon:SetPoint("TOPLEFT", 16, -12)
     local title = Text(win, 17); title:SetPoint("LEFT", icon, "RIGHT", 10, 0); title:SetText("Free Bugs")
     local close = Button(win, "Close", 70, function() win:Hide() end); close:SetPoint("TOPRIGHT", -14, -14)
+    win.fhClose = close                          -- hidden inside Free Hub, which has its own
+    win.fhNeedW = function() return 560 end      -- narrower, Free Hub shows its scroll bar
     -- filters
     win.tabs = {}
     local x = 16
@@ -99,7 +101,7 @@ local function Build()
     list:SetScript("OnMouseWheel", function(_, d) offset = offset - d * 3; Paint() end)
     win.rows = {}
     for i = 1, ROWS do
-        local r = CreateFrame("Button", nil, list); r:SetSize(380, ROWH); r:SetPoint("TOPLEFT", 0, -(i - 1) * ROWH)
+        local r = CreateFrame("Button", nil, list); r:SetHeight(ROWH); r:SetPoint("TOPLEFT", 0, -(i - 1) * ROWH); r:SetPoint("RIGHT")
         r.sel = Fill(r, { C.accent[1], C.accent[2], C.accent[3], 0.18 }); r.sel:SetAllPoints(); r.sel:Hide()
         local hl = Fill(r, { 1, 1, 1, 0.05 }, "HIGHLIGHT"); hl:SetAllPoints()
         r.count = Text(r, 12, C.bad); r.count:SetPoint("LEFT", 8, 0); r.count:SetWidth(40)
@@ -114,7 +116,14 @@ local function Build()
     sf:SetPoint("TOPLEFT", list, "TOPRIGHT", 14, 0); sf:SetPoint("BOTTOMRIGHT", -36, 52)
     local bg = Fill(win, C.panel); bg:SetPoint("TOPLEFT", sf, -6, 6); bg:SetPoint("BOTTOMRIGHT", sf, 28, -6)
     local eb = CreateFrame("EditBox", nil, sf); eb:SetMultiLine(true); eb:SetAutoFocus(false); eb:SetFont(FONT, 12, ""); eb:SetTextColor(unpack(C.text))
-    eb:SetWidth(W - 380 - 16 - 14 - 36 - 16)
+    -- the list and the text share the width of the window (narrower inside Free Hub)
+    local function fit(w)
+        local lw = math.floor(math.max(240, math.min(380, w * 0.44)))
+        list:SetWidth(lw)
+        eb:SetWidth(math.max(120, w - lw - 16 - 14 - 36 - 16))
+    end
+    fit(W)
+    win:HookScript("OnSizeChanged", function(_, w) if w and w > 0 then fit(w) end end)
     eb:SetScript("OnEscapePressed", function(s) s:ClearFocus() end)
     eb:SetScript("OnTextChanged", function(s, user) if user then Paint() end end)   -- read-only: typing puts the text back
     sf:SetScrollChild(eb)
@@ -158,15 +167,15 @@ local function RegisterHub()
             if not win then Build() end
             win:SetParent(parent); win:ClearAllPoints(); win:SetAllPoints(parent)
             win:SetFrameStrata(parent:GetFrameStrata()); win:SetFrameLevel(parent:GetFrameLevel() + 1)
-            win:Show(); Paint()
+            win.fhClose:Hide(); win:Show(); Paint()
             return win
         end,
         unembed = function()
             if not win then return end
-            win:Hide(); win:SetParent(UIParent); win:ClearAllPoints(); win:SetSize(W, H); win:SetPoint("CENTER")
+            win:Hide(); win.fhClose:Show(); win:SetParent(UIParent); win:ClearAllPoints(); win:SetSize(W, H); win:SetPoint("CENTER")
             win:SetFrameStrata("DIALOG")
         end,
-        minW = W, minH = H,
+        minW = 560, minH = H,
         minimap = function(show)
             local Icon = LibStub and LibStub("LibDBIcon-1.0", true)
             if not Icon then return end
