@@ -2,7 +2,7 @@
 
 SlashCmdList, UISpecialFrames = SlashCmdList or {}, UISpecialFrames or {}
 local HANDLER, STACK
-function geterrorhandler() return nil end
+function geterrorhandler() return HANDLER end
 function seterrorhandler(f) HANDLER = f end
 function debugstack() return STACK end
 FreeBugsDB = { session = 11, errors = {

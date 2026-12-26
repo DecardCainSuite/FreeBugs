@@ -9,7 +9,7 @@ local C = { bg = { 0.070, 0.074, 0.085, 0.97 }, panel = { 0.098, 0.104, 0.118, 1
             muted = { 0.500, 0.515, 0.560 }, accent = { 1.000, 0.540, 0.240 }, bad = { 1, 0.42, 0.38 } }
 local ROWS, ROWH = 16, 24
 local W, H = 860, 520
-local win, filter, offset, selected = nil, "SESSION", 0, nil
+local win, filter, offset, selected = nil, "SESSION", 0, nil      -- selected = the key of the error shown
 
 local function Print(m) DEFAULT_CHAT_FRAME:AddMessage("|cffff8a3dFree Bugs|r: " .. m) end
 local function Text(p, size, col, layer)
@@ -39,6 +39,21 @@ end
 function ns.CopyText(e)
     return string.format("%s x%d (%s) %s\n%s\n%s", e.addon or "?", e.count or 1, e.kind or "error", e.last or "", e.msg or "", e.stack or "")
 end
+-- FreeCaught makes new rows each time: an error is known by its addon and its key
+local function IdOf(e) return (e.addon or "?") .. "|" .. (e.key or ns.Key(e.msg, e.kind)) end
+-- pure: where the Lua errors come from, and whether it is a problem
+function ns.SourceText(source)
+    if source == "own" then return "", false end
+    if source == "BugJar" then return "Lua errors come through BugJar", false end
+    return "Another addon keeps the Lua errors for itself", true
+end
+-- pure: what the empty list says
+function ns.EmptyText(f, nAll, nFree)
+    if f == "SESSION" and nAll + nFree > 0 then
+        return "No error this session.\n" .. nAll .. " in All, " .. nFree .. " caught by the Free addons."
+    end
+    return "No error. Good."
+end
 local function Current()
     local db = ns.GetDB()
     return ns.List(db and db.errors, filter, ns.Session(), filter == "FREE" and ns.FreeCaught() or nil)
@@ -47,6 +62,9 @@ end
 local function Paint()
     if not win or not win:IsShown() then return end
     local list = Current()
+    local shown
+    for _, e in ipairs(list) do if IdOf(e) == selected then shown = e end end
+    if not shown then shown = list[1]; selected = shown and IdOf(shown) or nil end
     offset = math.max(0, math.min(offset, #list - ROWS))
     for i = 1, ROWS do
         local r, e = win.rows[i], list[i + offset]
@@ -55,34 +73,46 @@ local function Paint()
             r.count:SetText("x" .. (e.count or 1))
             r.addon:SetText(e.addon or "?")
             r.msg:SetText((e.msg or ""):gsub("\n.*", ""):gsub("^[^:]*[\\/]([^\\/:]+:%d+):", "%1:"))
-            r.sel:SetShown(e == selected)
+            r.sel:SetShown(IdOf(e) == selected)
             r:Show()
         else r:Hide() end
     end
     local db = ns.GetDB()
     local nSession = #ns.List(db and db.errors, "SESSION", ns.Session())
+    local nFree = filter == "FREE" and #list or #ns.FreeCaught()
     win.tabs.SESSION.t:SetText("This session (" .. nSession .. ")")
     win.tabs.ALL.t:SetText("All (" .. #(db and db.errors or {}) .. ")")
-    win.tabs.FREE.t:SetText("Caught by Free addons (" .. #ns.FreeCaught() .. ")")
+    win.tabs.FREE.t:SetText("Caught by Free addons (" .. nFree .. ")")
     for k, b in pairs(win.tabs) do b:SetOn(k == filter) end
-    if selected and not tContains(list, selected) then selected = nil end
-    if not selected and list[1] then selected = list[1] end
-    win.detail:SetText(selected and ns.CopyText(selected) or (#list == 0 and "No error. Good." or ""))
+    local text = shown and ns.CopyText(shown) or ""
+    if win.detail:GetText() ~= text then win.detail:SetText(text) end      -- unchanged: keeps what is selected in it
+    win.chat.t:SetText(db and db.chat and "Chat notice: on" or "Chat notice: off")
+    win.empty:SetText(ns.EmptyText(filter, #(db and db.errors or {}), nFree))
+    local from, bad = ns.SourceText(ns.Source())
+    win.source:SetText(from); win.source:SetTextColor(unpack(bad and C.bad or C.muted))
     win.empty:SetShown(#list == 0)
     if ns.UpdateBroker then ns.UpdateBroker() end
 end
 ns.Paint = Paint
+-- a new error: at most five repaints a second, whatever the flood
+local paintSoon
+local function PaintSoon()
+    if paintSoon or not win or not win:IsShown() then return end
+    paintSoon = true
+    C_Timer.After(0.2, function() paintSoon = nil; Paint() end)
+end
 
 local function Build()
     win = CreateFrame("Frame", "FreeBugsWindow", UIParent); do local L = LibStub and LibStub("LibFreeUI-1.0", true); if L and L.CombatGuard then L:CombatGuard(win) end end   -- closed in a fight, reopened after
     win:SetSize(W, H); win:SetPoint("CENTER"); win:SetFrameStrata("DIALOG"); win:SetToplevel(true)
     win:EnableMouse(true); win:SetMovable(true); win:SetClampedToScreen(true); win:RegisterForDrag("LeftButton")
-    win:SetScript("OnDragStart", win.StartMoving); win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    win:SetScript("OnDragStart", function(s) if not s.inHub then s:StartMoving() end end); win:SetScript("OnDragStop", win.StopMovingOrSizing)
     tinsert(UISpecialFrames, "FreeBugsWindow")
     Fill(win, C.bg):SetAllPoints()
     local top = Fill(win, C.accent, "BORDER"); top:SetHeight(2); top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT")
     local icon = win:CreateTexture(nil, "ARTWORK"); icon:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\icon"); icon:SetSize(28, 28); icon:SetPoint("TOPLEFT", 16, -12)
     local title = Text(win, 17); title:SetPoint("LEFT", icon, "RIGHT", 10, 0); title:SetText("Free Bugs")
+    win.source = Text(win, 12, C.muted); win.source:SetPoint("LEFT", title, "RIGHT", 14, -1)
     local close = Button(win, "Close", 70, function() win:Hide() end); close:SetPoint("TOPRIGHT", -14, -14)
     win.fhClose = close                          -- hidden inside Free Hub, which has its own
     win.fhNeedW = function() return 560 end      -- narrower, Free Hub shows its scroll bar
@@ -107,10 +137,10 @@ local function Build()
         r.count = Text(r, 12, C.bad); r.count:SetPoint("LEFT", 8, 0); r.count:SetWidth(40)
         r.addon = Text(r, 12, C.text); r.addon:SetPoint("LEFT", 48, 0); r.addon:SetWidth(100); r.addon:SetWordWrap(false)
         r.msg = Text(r, 12, C.dim); r.msg:SetPoint("LEFT", 152, 0); r.msg:SetPoint("RIGHT", -6, 0); r.msg:SetWordWrap(false)
-        r:SetScript("OnClick", function(s) selected = s.e; Paint() end)
+        r:SetScript("OnClick", function(s) selected = s.e and IdOf(s.e); Paint() end)
         win.rows[i] = r
     end
-    win.empty = Text(list, 13, C.muted); win.empty:SetPoint("CENTER"); win.empty:SetText("No error. Good.")
+    win.empty = Text(list, 13, C.muted); win.empty:SetPoint("CENTER"); win.empty:SetJustifyH("CENTER")
     -- detail: a scrolling, selectable box
     local sf = CreateFrame("ScrollFrame", "FreeBugsDetailScroll", win, "UIPanelScrollFrameTemplate")
     sf:SetPoint("TOPLEFT", list, "TOPRIGHT", 14, 0); sf:SetPoint("BOTTOMRIGHT", -36, 52)
@@ -139,7 +169,10 @@ local function Build()
             elseif filter == "ALL" then db.errors = {}
             else local keep = {}; for _, e in ipairs(db.errors) do if e.session ~= ns.Session() then keep[#keep + 1] = e end end; db.errors = keep end
             selected = nil; Paint()
-        else self.armed = now; self.t:SetText("Click again") end
+        else
+            self.armed = now; self.t:SetText("Click again")
+            C_Timer.After(4, function() if self.armed == now then self.armed = nil; self.t:SetText("Clear this list") end end)
+        end
     end)
     clear:SetPoint("RIGHT", copy, "LEFT", -8, 0)
     local chat = Button(win, "", 190, function()
@@ -147,7 +180,7 @@ local function Build()
     end)
     chat:SetPoint("BOTTOMLEFT", 16, 14)
     win.chat = chat
-    win:SetScript("OnShow", function() local db = ns.GetDB(); chat.t:SetText(db.chat and "Chat notice: on" or "Chat notice: off"); Paint() end)
+    win:SetScript("OnShow", Paint)
     win:Hide()
 end
 
@@ -167,12 +200,13 @@ local function RegisterHub()
             if not win then Build() end
             win:SetParent(parent); win:ClearAllPoints(); win:SetAllPoints(parent)
             win:SetFrameStrata(parent:GetFrameStrata()); win:SetFrameLevel(parent:GetFrameLevel() + 1)
-            win.fhClose:Hide(); win:Show(); Paint()
+            win.fhClose:Hide(); win.inHub = true
+            if win:IsShown() then Paint() else win:Show() end      -- shown: OnShow paints
             return win
         end,
         unembed = function()
             if not win then return end
-            win:Hide(); win.fhClose:Show(); win:SetParent(UIParent); win:ClearAllPoints(); win:SetSize(W, H); win:SetPoint("CENTER")
+            win:Hide(); win.inHub = nil; win.fhClose:Show(); win:SetParent(UIParent); win:ClearAllPoints(); win:SetSize(W, H); win:SetPoint("CENTER")
             win:SetFrameStrata("DIALOG")
         end,
         minW = 560, minH = H,
@@ -196,7 +230,7 @@ noticeFrame:SetScript("OnEvent", function()
 end)
 ns.OnNew(function(e, isNew)
     local db = ns.GetDB()
-    if win and win:IsShown() then Paint() end
+    PaintSoon()
     if ns.UpdateBroker then ns.UpdateBroker() end
     if not isNew or not db or not db.chat then return end
     local now = GetTime and GetTime() or 0
