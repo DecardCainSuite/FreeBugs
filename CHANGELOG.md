@@ -1,3 +1,7 @@
+## Free Bugs 0.3.1
+
+- **New icon**: the whole Free suite has new icons, one object per addon in the same colours, easier to tell apart in the AddOns list and in Free Hub.
+
 ## Free Bugs 0.3.0
 
 - **Works beside BugJar**: BugJar keeps the game's Lua errors for itself, so Free Bugs received none of them, only blocked actions and warnings. It now gets them from BugJar, including those of the session that came before it loaded. Beside another catcher that shares nothing, the window says so.

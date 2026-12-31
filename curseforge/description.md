@@ -6,7 +6,7 @@
 - **Summary:** A very light error catcher: every Lua error and blocked action, counted, with its stack, one click to copy.
 - **Main category:** Development Tools
 - **Extra categories:** Miscellaneous
-- **Logo:** `images/FreeBugs-logo-400.png`
+- **Logo:** `images/FreeBugs-logo-1024.png` (the 400 px version is there if needed)
 
 ## Gallery (title — description)
 
