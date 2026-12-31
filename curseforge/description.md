@@ -23,14 +23,38 @@ The pictures are drawn outside the game by running the addon's own code, with th
 
 # Free Bugs
 
-A very light error catcher for WoW Forever.
+Catches Lua errors, so you can send something useful to the author of the addon.
 
-- Every **Lua error**, **blocked action** (taint) and **Lua warning**, recorded once with a count, its stack, when it first and last happened and in which session.
-- One small window: **this session**, **all**, and the errors the **Free addons caught themselves** (they never reach the game's error window).
-- The stack in a box you can **select and copy** for a bug report.
-- A short chat line when a new error happens (can be turned off), and the count on the minimap button.
-- Nothing else changes: the game (or another catcher) still gets each error.
+![Two addons with errors](https://raw.githubusercontent.com/DecardCainSuite/FreeBugs/main/curseforge/page/window.webp)
 
-`/fbugs` opens it, `/fbugs test` makes a test error.
+Each error is kept once, with a count, the stack and when it happened. Click one, copy the text, paste it in your bug report. Blocked actions are recorded too.
 
-Part of the **Free suite**: works alone, no other addon needed.
+When something new breaks, you get a single line in chat. You can turn it off.
+
+![The chat line](https://raw.githubusercontent.com/DecardCainSuite/FreeBugs/main/curseforge/page/chat.webp)
+
+`/fbugs` opens the window. `/fbugs test` makes a fake error to check that it works.
+
+It doesn't need any of my other addons.
+
+## What's new
+
+**0.3.0**
+
+- Works next to BugJar, which used to keep the errors for itself
+- Reads the errors my other addons caught on their own
+- Records more blocked actions, including those from macros
+- An error raised in the game's files is listed under the addon that caused it
+
+---
+
+Found a bug, or something missing? Tell me in the comments or on [GitHub](https://github.com/DecardCainSuite/FreeBugs/issues).
+
+Most windows on this page are drawn from the addon's own code, with sample data.
+
+
+## Support my work
+
+I make these addons on my own and they are free. If they are useful to you and you want to help, thank you!
+
+[![Ko-fi](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/kofi.png)](https://ko-fi.com/decardcain)[![PayPal](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/paypal.png)](https://paypal.me/flocautank)
